@@ -65,6 +65,20 @@
     font-size: .76rem;
     cursor: pointer;
   }
+  .btn-google {
+    width: 100%;
+    background: #fffdf8;
+    color: var(--pine);
+    border: 1px solid var(--pine);
+    padding: 12px;
+    border-radius: 999px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    font-size: .82rem;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+  .btn-google:hover { background: #efe8d8; }
 
   /* DASHBOARD HEADER */
   .topbar {
@@ -283,7 +297,8 @@
     <input type="email" id="adminEmail" placeholder="Team Email">
     <input type="password" id="adminPass" placeholder="Password">
     <button class="btn-pine" type="button" onclick="loginAdmin()">Sign In</button>
-    <p id="loginError" style="color:#b03a2e; margin-top:12px; display:none;">Invalid login credentials.</p>
+    <button class="btn-google" type="button" onclick="loginWithGoogle()">Sign in with Google</button>
+    <p id="loginError" style="color:#b03a2e; margin-top:12px; display:none;"></p>
   </div>
 </div>
 
@@ -359,29 +374,42 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getAuth, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import { getFirestore, collection, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-  // PASTE YOUR SAME FIREBASE CONFIG HERE
   const firebaseConfig = {
-  apiKey: "AIzaSyDAxd2eKyrYeZNP_4bdo85LhVUSKovQWps",
-  authDomain: "house-of-pratibimb-crm.firebaseapp.com",
-  projectId: "house-of-pratibimb-crm",
-  storageBucket: "house-of-pratibimb-crm.firebasestorage.app",
-  messagingSenderId: "920145682593",
-  appId: "1:920145682593:web:ffc401965c5d4fde5c10e0",
-  measurementId: "G-EHYD1E5KXJ"
-};
+    apiKey: "AIzaSyDAxd2eKyrYeZNP_4bdo85LhVUSKovQWps",
+    authDomain: "house-of-pratibimb-crm.firebaseapp.com",
+    projectId: "house-of-pratibimb-crm",
+    storageBucket: "house-of-pratibimb-crm.firebasestorage.app",
+    messagingSenderId: "920145682593",
+    appId: "1:920145682593:web:ffc401965c5d4fde5c10e0",
+    measurementId: "G-EHYD1E5KXJ"
+  };
 
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
+  const googleProvider = new GoogleAuthProvider();
   const db = getFirestore(app);
 
   let allInquiries = [];
   let viewDate = new Date();
 
+  function showLoginError(message) {
+    const el = document.getElementById('loginError');
+    el.textContent = message;
+    el.style.display = 'block';
+  }
+
+  function clearLoginError() {
+    const el = document.getElementById('loginError');
+    el.textContent = '';
+    el.style.display = 'none';
+  }
+
   onAuthStateChanged(auth, user => {
     if (user) {
+      clearLoginError();
       document.getElementById('loginView').style.display = 'none';
       document.getElementById('dashboardView').style.display = 'block';
       listenInquiries();
@@ -392,12 +420,22 @@
   });
 
   window.loginAdmin = async () => {
+    clearLoginError();
     const email = document.getElementById('adminEmail').value.trim();
     const pass = document.getElementById('adminPass').value;
     try {
       await signInWithEmailAndPassword(auth, email, pass);
-    } catch {
-      document.getElementById('loginError').style.display = 'block';
+    } catch (err) {
+      showLoginError(err.message || 'Invalid login credentials.');
+    }
+  };
+
+  window.loginWithGoogle = async () => {
+    clearLoginError();
+    try {
+      await signInWithPopup(auth, googleProvider);
+    } catch (err) {
+      showLoginError(err.message || 'Google sign-in failed.');
     }
   };
 
@@ -410,6 +448,8 @@
       renderCalendar();
       renderBudgetPanel();
       renderDaysPanel();
+    }, err => {
+      console.error("Firestore listen error:", err);
     });
   }
 
@@ -535,7 +575,7 @@
     document.getElementById('dBudget').textContent = c.budget;
     document.getElementById('dPhone').textContent = c.phone;
 
-    const cleanPhone = c.phone.replace(/\D/g, '');
+    const cleanPhone = String(c.phone || '').replace(/\D/g, '');
     const waPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
     const msg = encodeURIComponent(`Hi ${c.name}, greetings from House of Pratibimb Photo & Films! Thank you for inquiring for your ${c.occasion} on ${c.eventDate}. When is a good time for a quick call?`);
     document.getElementById('dWaLink').href = `https://wa.me/${waPhone}?text=${msg}`;
