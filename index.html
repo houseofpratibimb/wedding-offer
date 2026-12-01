@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>House of Pratibimb — Wedding Photography &amp; Films</title>
+<meta name="theme-color" content="#0a1e19">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,450;0,9..144,600;1,9..144,300;1,9..144,450&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pine: #0f2b24;
+    --pine-deep: #0a1e19;
+    --cream: #f6f1e7;
+    --cream-dim: #efe7d8;
+    --rose: #c98a82;
+    --rose-deep: #a86a63;
+    --gold: #b8912f;
+    --ink: #1c1c1a;
+    --serif: 'Fraunces', Georgia, serif;
+    --sans: 'Jost', system-ui, sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: var(--sans);
+    overflow-x: hidden;
+  }
+  body.modal-open { overflow: hidden; }
+
+  .eyebrow {
+    font-size: .68rem;
+    letter-spacing: .28em;
+    text-transform: uppercase;
+    font-weight: 500;
+    color: var(--rose);
+  }
+
+  /* ---------- BLENDED HERO COVER ---------- */
+  .hero {
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: var(--pine-deep);
+    color: var(--cream);
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background: url('images/hero-cover.jpg') center/cover no-repeat;
+    transform: scale(1.03);
+  }
+  .hero-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgba(10, 30, 25, 0.78) 0%,
+      rgba(10, 30, 25, 0.48) 45%,
+      rgba(10, 30, 25, 0.94) 100%
+    );
+  }
+  .hero-top {
+    position: relative;
+    z-index: 2;
+    padding: 24px clamp(20px, 5vw, 56px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--serif);
+    font-size: 1.1rem;
+    letter-spacing: .04em;
+  }
+  .brand img {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 10px rgba(201,138,130,.35));
+  }
+  .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+  .brand-text small {
+    font-family: var(--sans);
+    font-size: .52rem;
+    letter-spacing: .3em;
+    text-transform: uppercase;
+    color: var(--rose);
+    margin-top: 4px;
+  }
+
+  .hero-center {
+    position: relative;
+    z-index: 2;
+    max-width: 720px;
+    margin: auto;
+    text-align: center;
+    padding: 40px 22px 64px;
+  }
+  .congrats-badge {
+    display: inline-block;
+    border: 1px solid rgba(201, 138, 130, 0.55);
+    background: rgba(15, 43, 36, 0.65);
+    backdrop-filter: blur(8px);
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-size: .68rem;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--rose);
+    margin-bottom: 22px;
+  }
+  .hero-center h1 {
+    font-family: var(--serif);
+    font-weight: 450;
+    font-size: clamp(2.2rem, 5.5vw, 4.1rem);
+    line-height: 1.08;
+    margin-bottom: 20px;
+  }
+  .hero-center h1 em {
+    font-style: italic;
+    font-weight: 300;
+    color: var(--rose);
+  }
+  .congrats-note {
+    font-weight: 300;
+    font-size: clamp(.98rem, 2vw, 1.12rem);
+    line-height: 1.75;
+    color: rgba(246, 241, 231, 0.88);
+    max-width: 52ch;
+    margin: 0 auto 34px;
+  }
+  .cta-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--rose);
+    color: var(--pine-deep);
+    border: 0;
+    padding: 16px 34px;
+    border-radius: 999px;
+    font-family: var(--sans);
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 14px 30px -10px rgba(201, 138, 130, 0.65);
+    transition: transform .25s ease, background .25s ease;
+  }
+  .cta-primary:hover {
+    background: var(--cream);
+    transform: translateY(-2px);
+  }
+
+  /* ---------- EDITORIAL SCROLL SECTION ---------- */
+  .editorial {
+    padding: clamp(64px, 9vw, 110px) clamp(20px, 6vw, 56px);
+    max-width: 1240px;
+    margin: 0 auto;
+    text-align: center;
+  }
+  .editorial h2 {
+    font-family: var(--serif);
+    font-weight: 450;
+    font-size: clamp(1.85rem, 3.8vw, 3rem);
+    color: var(--pine);
+    margin: 14px 0 16px;
+    line-height: 1.15;
+  }
+  .editorial h2 em { font-style: italic; color: var(--rose-deep); font-weight: 300; }
+  .editorial p.story-copy {
+    max-width: 54ch;
+    margin: 0 auto 44px;
+    color: #5b564c;
+    font-size: 1rem;
+    line-height: 1.75;
+    font-weight: 300;
+  }
+  .triptych {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 46px;
+  }
+  .triptych figure {
+    aspect-ratio: 4/5;
+    overflow: hidden;
+    border-radius: 4px;
+    background: var(--pine-deep);
+  }
+  .triptych img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .7s ease;
+  }
+  .triptych figure:hover img { transform: scale(1.04); }
+  @media (max-width: 760px) {
+    .triptych { grid-template-columns: 1fr; }
+  }
+
+  .bottom-cta-box {
+    background: var(--pine);
+    color: var(--cream);
+    padding: clamp(44px, 7vw, 72px) 24px;
+    border-radius: 8px;
+  }
+  .bottom-cta-box h3 {
+    font-family: var(--serif);
+    font-weight: 450;
+    font-size: clamp(1.6rem, 3.2vw, 2.4rem);
+    margin: 10px 0 24px;
+  }
+
+  footer {
+    background: var(--pine-deep);
+    color: rgba(246, 241, 231, 0.55);
+    padding: 26px clamp(20px, 6vw, 56px);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: .74rem;
+    letter-spacing: .08em;
+  }
+  .admin-link {
+    color: rgba(246, 241, 231, 0.35);
+    text-decoration: none;
+    transition: color .2s ease;
+  }
+  .admin-link:hover { color: var(--rose); }
+
+  /* ---------- STEP-BY-STEP INQUIRY MODAL ---------- */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 500;
+    background: rgba(6, 16, 13, 0.84);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.active { display: flex; }
+  .modal-card {
+    background: var(--cream);
+    color: var(--ink);
+    width: 100%;
+    max-width: 500px;
+    border-radius: 12px;
+    padding: 32px 28px;
+    position: relative;
+    box-shadow: 0 28px 60px rgba(0, 0, 0, 0.45);
+    animation: popIn .28s ease;
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: translateY(14px) scale(.98); }
+    to { opacity: 1; transform: none; }
+  }
+  .modal-close {
+    position: absolute;
+    top: 16px;
+    right: 18px;
+    background: none;
+    border: 0;
+    font-size: 1.5rem;
+    color: #7a7568;
+    cursor: pointer;
+  }
+  .progress-bar {
+    height: 4px;
+    background: #e2d9c6;
+    border-radius: 99px;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--pine);
+    width: 20%;
+    transition: width .3s ease;
+  }
+  .step { display: none; }
+  .step.active { display: block; }
+  .step h3 {
+    font-family: var(--serif);
+    font-size: 1.55rem;
+    font-weight: 450;
+    color: var(--pine);
+    margin: 8px 0 6px;
+  }
+  .step p.hint {
+    font-size: .88rem;
+    color: #6b6559;
+    margin-bottom: 20px;
+  }
+  .option-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+  .option-grid.single-col { grid-template-columns: 1fr; }
+  .opt-btn {
+    border: 1px solid #d5cab4;
+    background: #fffdf9;
+    padding: 13px 14px;
+    border-radius: 8px;
+    text-align: left;
+    font-family: var(--sans);
+    font-size: .9rem;
+    cursor: pointer;
+    transition: all .2s ease;
+  }
+  .opt-btn:hover, .opt-btn.selected {
+    border-color: var(--pine);
+    background: var(--pine);
+    color: var(--cream);
+  }
+  .field-group { margin-bottom: 16px; text-align: left; }
+  .field-group label {
+    display: block;
+    font-size: .72rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #5b564c;
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  .field-group input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #d5cab4;
+    border-radius: 8px;
+    font-family: var(--sans);
+    font-size: .95rem;
+    background: #fffdf9;
+  }
+  .field-group input:focus {
+    outline: none;
+    border-color: var(--pine);
+  }
+  .modal-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 22px;
+    gap: 12px;
+  }
+  .btn-back {
+    background: none;
+    border: 1px solid #cfc3ad;
+    padding: 11px 20px;
+    border-radius: 999px;
+    font-size: .74rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    color: #5b564c;
+  }
+  .btn-next {
+    margin-left: auto;
+    background: var(--pine);
+    color: var(--cream);
+    border: 0;
+    padding: 12px 26px;
+    border-radius: 999px;
+    font-size: .74rem;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .btn-next:disabled { opacity: .45; cursor: not-allowed; }
+  .error-msg {
+    color: #b03a2e;
+    font-size: .82rem;
+    margin-top: 8px;
+    display: none;
+  }
+
+  /* ---------- CONFIRMATION POPUP ---------- */
+  .success-view {
+    text-align: center;
+    padding: 16px 6px;
+  }
+  .check-circle {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: var(--pine);
+    color: var(--rose);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    margin: 0 auto 18px;
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO COVER -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <header class="hero-top">
+    <div class="brand">
+      <img src="images/logo.png" alt="House of Pratibimb Logo">
+      <div class="brand-text">House of Pratibimb<small>Photo &amp; Films</small></div>
+    </div>
+  </header>
+
+  <div class="hero-center">
+    <span class="congrats-badge">Congratulations on Your Upcoming Celebration</span>
+    <h1>Reflections of <em>your love,</em> framed forever.</h1>
+    <p class="congrats-note">
+      Warmest wishes from all of us at <strong>House of Pratibimb Photo &amp; Films</strong> as you step into one of the most joyful chapters of your life. Whether it’s an intimate engagement, a vibrant wedding, or a grand reception, we’re honoured to celebrate with you.
+    </p>
+    <button class="cta-primary" type="button" onclick="openModal()">
+      Check Date Availability &amp; Pricing →
+    </button>
+  </div>
+</section>
+
+<!-- EDITORIAL SCROLL -->
+<section class="editorial">
+  <span class="eyebrow" style="color:var(--rose-deep);">Our Philosophy</span>
+  <h2>You’ve landed on the <em>right page.</em></h2>
+  <p class="story-copy">
+    We don’t just click photographs — we capture unscripted emotions, quiet glances, and the real energy of your people so you can relive every second decades from now.
+  </p>
+
+  <div class="triptych">
+    <figure><img src="images/gallery-1.jpg" alt="Real wedding moment by House of Pratibimb"></figure>
+    <figure><img src="images/gallery-2.jpg" alt="Bridal portrait by House of Pratibimb"></figure>
+    <figure><img src="images/gallery-3.jpg" alt="Couple celebration by House of Pratibimb"></figure>
+  </div>
+
+  <div class="bottom-cta-box">
+    <span class="eyebrow">Limited Dates Open for 2026 &amp; 2027</span>
+    <h3>Let’s check if your dates are open.</h3>
+    <button class="cta-primary" type="button" onclick="openModal()">
+      Reserve Your Dates Now →
+    </button>
+  </div>
+</section>
+
+<footer>
+  <span>House of Pratibimb Photo &amp; Films</span>
+  <a class="admin-link" href="admin.html" title="Team Login">Team Portal</a>
+</footer>
+
+<!-- STEP-BY-STEP INQUIRY MODAL -->
+<div class="modal-backdrop" id="inquiryModal" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <button class="modal-close" type="button" onclick="closeModal()" aria-label="Close">&times;</button>
+
+    <div id="formContainer">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+      <!-- STEP 1: OCCASION -->
+      <div class="step active" data-step="1">
+        <span class="eyebrow" style="color:var(--rose-deep);">Step 1 of 5</span>
+        <h3>Which celebration are we capturing?</h3>
+        <p class="hint">Select the main function or occasion.</p>
+        <div class="option-grid" id="occasionOptions">
+          <button type="button" class="opt-btn" data-val="Wedding">Wedding</button>
+          <button type="button" class="opt-btn" data-val="Pre-Wedding / Engagement">Pre-Wedding / Engagement</button>
+          <button type="button" class="opt-btn" data-val="Reception">Reception</button>
+          <button type="button" class="opt-btn" data-val="Haldi & Mehendi">Haldi &amp; Mehendi</button>
+          <button type="button" class="opt-btn" data-val="Complete Wedding Suite">Complete Wedding Suite</button>
+          <button type="button" class="opt-btn" data-val="Custom Event">Custom Event</button>
+        </div>
+        <div class="modal-nav">
+          <button type="button" class="btn-next" onclick="nextStep(1)">Continue →</button>
+        </div>
+      </div>
+
+      <!-- STEP 2: DATE & DAYS -->
+      <div class="step" data-step="2">
+        <span class="eyebrow" style="color:var(--rose-deep);">Step 2 of 5</span>
+        <h3>When is your event &amp; how many days?</h3>
+        <p class="hint">Choose your primary event date and coverage duration.</p>
+        <div class="field-group">
+          <label for="eventDate">Primary Event Date</label>
+          <input type="date" id="eventDate" required>
+        </div>
+        <div class="field-group">
+          <label>Number of Days</label>
+          <div class="option-grid" id="daysOptions">
+            <button type="button" class="opt-btn" data-val="Single Day">Single Day</button>
+            <button type="button" class="opt-btn" data-val="2 Days">2 Days</button>
+            <button type="button" class="opt-btn" data-val="3 Days">3 Days</button>
+            <button type="button" class="opt-btn" data-val="4 Days">4 Days</button>
+            <button type="button" class="opt-btn" data-val="Custom Event">Custom Event</button>
+          </div>
+        </div>
+        <div class="modal-nav">
+          <button type="button" class="btn-back" onclick="prevStep(2)">← Back</button>
+          <button type="button" class="btn-next" onclick="nextStep(2)">Continue →</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: LOCATION -->
+      <div class="step" data-step="3">
+        <span class="eyebrow" style="color:var(--rose-deep);">Step 3 of 5</span>
+        <h3>Where is the celebration taking place?</h3>
+        <p class="hint">Enter your city, region, or venue name.</p>
+        <div class="field-group">
+          <label for="eventLocation">City / Venue Location</label>
+          <input type="text" id="eventLocation" placeholder="e.g., Thane, Mumbai, Lonavala, Pune...">
+        </div>
+        <div class="modal-nav">
+          <button type="button" class="btn-back" onclick="prevStep(3)">← Back</button>
+          <button type="button" class="btn-next" onclick="nextStep(3)">Continue →</button>
+        </div>
+      </div>
+
+      <!-- STEP 4: BUDGET -->
+      <div class="step" data-step="4">
+        <span class="eyebrow" style="color:var(--rose-deep);">Step 4 of 5</span>
+        <h3>Estimated Photography &amp; Film Budget</h3>
+        <p class="hint">This helps us match you with the ideal team &amp; deliverables.</p>
+        <div class="option-grid single-col" id="budgetOptions">
+          <button type="button" class="opt-btn" data-val="₹60k – ₹1L">₹60,000 – ₹1,00,000</button>
+          <button type="button" class="opt-btn" data-val="₹1L – ₹1.8L">₹1,00,000 – ₹1,80,000</button>
+          <button type="button" class="opt-btn" data-val="₹1.8L – ₹3L">₹1,80,000 – ₹3,00,000</button>
+          <button type="button" class="opt-btn" data-val="₹3L+">₹3,00,000+</button>
+        </div>
+        <div class="modal-nav">
+          <button type="button" class="btn-back" onclick="prevStep(4)">← Back</button>
+          <button type="button" class="btn-next" onclick="nextStep(4)">Continue →</button>
+        </div>
+      </div>
+
+      <!-- STEP 5: CONTACT DETAILS -->
+      <div class="step" data-step="5">
+        <span class="eyebrow" style="color:var(--rose-deep);">Final Step</span>
+        <h3>Where should we send your quote?</h3>
+        <p class="hint">Our team will reach out promptly with availability &amp; package details.</p>
+        <div class="field-group">
+          <label for="clientName">Your Full Name (Bride / Groom / Family)</label>
+          <input type="text" id="clientName" placeholder="e.g., Rohan & Priya">
+        </div>
+        <div class="field-group">
+          <label for="clientPhone">WhatsApp / Phone Number</label>
+          <input type="tel" id="clientPhone" placeholder="e.g., +91 98765 43210">
+        </div>
+        <div class="modal-nav">
+          <button type="button" class="btn-back" onclick="prevStep(5)">← Back</button>
+          <button type="button" class="btn-next" id="submitBtn" onclick="submitInquiry()">Send Inquiry</button>
+        </div>
+      </div>
+
+      <p class="error-msg" id="stepError">Please select or fill in the required detail to continue.</p>
+    </div>
+
+    <!-- CONFIRMATION POPUP -->
+    <div class="success-view" id="successContainer" style="display:none;">
+      <div class="check-circle">✓</div>
+      <span class="eyebrow" style="color:var(--rose-deep);">Inquiry Received</span>
+      <h3 style="font-family:var(--serif); font-size:1.7rem; color:var(--pine); margin:10px 0 12px;">
+        Your details are submitted!
+      </h3>
+      <p style="color:#5b564c; line-height:1.7; font-size:.96rem; margin-bottom:24px;">
+        Our <strong>House of Pratibimb</strong> team will respond to you ASAP. Thank you for your patience — have a great day!
+      </p>
+      <button type="button" class="cta-primary" onclick="closeModal()">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- FIREBASE SDK + FORM LOGIC -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  // PASTE YOUR FIREBASE CONFIG HERE
+  const firebaseConfig = {
+  apiKey: "AIzaSyDAxd2eKyrYeZNP_4bdo85LhVUSKovQWps",
+  authDomain: "house-of-pratibimb-crm.firebaseapp.com",
+  projectId: "house-of-pratibimb-crm",
+  storageBucket: "house-of-pratibimb-crm.firebasestorage.app",
+  messagingSenderId: "920145682593",
+  appId: "1:920145682593:web:ffc401965c5d4fde5c10e0",
+  measurementId: "G-EHYD1E5KXJ"
+};
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  const formData = {
+    occasion: '',
+    eventDate: '',
+    days: '',
+    location: '',
+    budget: '',
+    name: '',
+    phone: ''
+  };
+
+  // Option button selection helper
+  function bindOptionGroup(containerId, key) {
+    const container = document.getElementById(containerId);
+    container.querySelectorAll('.opt-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        container.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        formData[key] = btn.dataset.val;
+        document.getElementById('stepError').style.display = 'none';
+      });
+    });
+  }
+  bindOptionGroup('occasionOptions', 'occasion');
+  bindOptionGroup('daysOptions', 'days');
+  bindOptionGroup('budgetOptions', 'budget');
+
+  window.openModal = () => {
+    document.getElementById('inquiryModal').classList.add('active');
+    document.body.classList.add('modal-open');
+  };
+
+  window.closeModal = () => {
+    document.getElementById('inquiryModal').classList.remove('active');
+    document.body.classList.remove('modal-open');
+  };
+
+  function showStep(n) {
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    document.querySelector(`.step[data-step="${n}"]`).classList.add('active');
+    document.getElementById('progressFill').style.width = `${n * 20}%`;
+    document.getElementById('stepError').style.display = 'none';
+  }
+
+  window.nextStep = (current) => {
+    const err = document.getElementById('stepError');
+    if (current === 1 && !formData.occasion) { err.style.display = 'block'; return; }
+    if (current === 2) {
+      formData.eventDate = document.getElementById('eventDate').value;
+      if (!formData.eventDate || !formData.days) { err.style.display = 'block'; return; }
+    }
+    if (current === 3) {
+      formData.location = document.getElementById('eventLocation').value.trim();
+      if (!formData.location) { err.style.display = 'block'; return; }
+    }
+    if (current === 4 && !formData.budget) { err.style.display = 'block'; return; }
+    showStep(current + 1);
+  };
+
+  window.prevStep = (current) => showStep(current - 1);
+
+  window.submitInquiry = async () => {
+    const err = document.getElementById('stepError');
+    formData.name = document.getElementById('clientName').value.trim();
+    formData.phone = document.getElementById('clientPhone').value.trim();
+    if (!formData.name || !formData.phone) { err.style.display = 'block'; return; }
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Sending...';
+
+    try {
+      await addDoc(collection(db, "inquiries"), {
+        ...formData,
+        status: 'New',
+        createdAt: serverTimestamp()
+      });
+      document.getElementById('formContainer').style.display = 'none';
+      document.getElementById('successContainer').style.display = 'block';
+    } catch (e) {
+      alert("Submission error. Please check your Firebase configuration.");
+      btn.disabled = false;
+      btn.textContent = 'Send Inquiry';
+    }
+  };
+</script>
+</body>
+</html>
