@@ -79,6 +79,16 @@
     margin-top: 10px;
   }
   .btn-google:hover { background: #efe8d8; }
+  .btn-link {
+    background: none;
+    border: 0;
+    color: var(--pine);
+    text-decoration: underline;
+    font-size: .82rem;
+    cursor: pointer;
+    margin-top: 12px;
+    font-family: var(--sans);
+  }
 
   /* DASHBOARD HEADER */
   .topbar {
@@ -294,11 +304,14 @@
   <div class="login-card">
     <h1>House of Pratibimb</h1>
     <p>Lead &amp; Availability Command Center</p>
-    <input type="email" id="adminEmail" placeholder="Team Email">
-    <input type="password" id="adminPass" placeholder="Password">
+    <input type="email" id="adminEmail" placeholder="Team Email" autocomplete="username">
+    <input type="password" id="adminPass" placeholder="Password" autocomplete="current-password">
     <button class="btn-pine" type="button" onclick="loginAdmin()">Sign In</button>
     <button class="btn-google" type="button" onclick="loginWithGoogle()">Sign in with Google</button>
-    <p id="loginError" style="color:#b03a2e; margin-top:12px; display:none;"></p>
+    <div>
+      <button class="btn-link" type="button" onclick="resetPassword()">Forgot / Reset Password?</button>
+    </div>
+    <p id="loginStatus" style="margin-top:12px; font-size:.86rem; display:none;"></p>
   </div>
 </div>
 
@@ -374,11 +387,19 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getAuth, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import {
+    getAuth,
+    signInWithEmailAndPassword,
+    sendPasswordResetEmail,
+    GoogleAuthProvider,
+    signInWithPopup,
+    onAuthStateChanged,
+    signOut
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import { getFirestore, collection, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const firebaseConfig = {
-    apiKey: "AIzaSyDAxd2eKyrYeZNP_4bdo85LhVUSKovQWps",
+    apiKey: "AIzaSyDAXd2eKyrYeZNP_4bdo85LNvUsKovQWps",
     authDomain: "house-of-pratibimb-crm.firebaseapp.com",
     projectId: "house-of-pratibimb-crm",
     storageBucket: "house-of-pratibimb-crm.firebasestorage.app",
@@ -395,21 +416,38 @@
   let allInquiries = [];
   let viewDate = new Date();
 
-  function showLoginError(message) {
-    const el = document.getElementById('loginError');
+  function setLoginStatus(message, isError = true) {
+    const el = document.getElementById('loginStatus');
     el.textContent = message;
+    el.style.color = isError ? '#b03a2e' : '#1e6f50';
     el.style.display = 'block';
   }
 
-  function clearLoginError() {
-    const el = document.getElementById('loginError');
+  function clearLoginStatus() {
+    const el = document.getElementById('loginStatus');
     el.textContent = '';
     el.style.display = 'none';
   }
 
+  function formatAuthError(err, fallback) {
+    switch (err?.code) {
+      case 'auth/invalid-credential':
+      case 'auth/wrong-password':
+      case 'auth/user-not-found':
+      case 'auth/invalid-email':
+        return 'Invalid email or password. Double-check typing or click "Forgot / Reset Password?".';
+      case 'auth/too-many-requests':
+        return 'Too many failed attempts. Wait a few minutes or use Google sign-in / password reset.';
+      case 'auth/popup-closed-by-user':
+        return 'Google sign-in popup was closed before finishing.';
+      default:
+        return err?.message || fallback;
+    }
+  }
+
   onAuthStateChanged(auth, user => {
     if (user) {
-      clearLoginError();
+      clearLoginStatus();
       document.getElementById('loginView').style.display = 'none';
       document.getElementById('dashboardView').style.display = 'block';
       listenInquiries();
@@ -420,22 +458,41 @@
   });
 
   window.loginAdmin = async () => {
-    clearLoginError();
+    clearLoginStatus();
     const email = document.getElementById('adminEmail').value.trim();
     const pass = document.getElementById('adminPass').value;
+    if (!email || !pass) {
+      setLoginStatus('Enter both your team email and password.');
+      return;
+    }
     try {
       await signInWithEmailAndPassword(auth, email, pass);
     } catch (err) {
-      showLoginError(err.message || 'Invalid login credentials.');
+      setLoginStatus(formatAuthError(err, 'Invalid login credentials.'));
+    }
+  };
+
+  window.resetPassword = async () => {
+    clearLoginStatus();
+    const email = document.getElementById('adminEmail').value.trim();
+    if (!email) {
+      setLoginStatus('Type your admin email in the Team Email box first, then click "Forgot / Reset Password?".');
+      return;
+    }
+    try {
+      await sendPasswordResetEmail(auth, email);
+      setLoginStatus(`Password reset link sent to ${email}. Check inbox/spam and open the link in this browser.`, false);
+    } catch (err) {
+      setLoginStatus(formatAuthError(err, 'Could not send reset email.'));
     }
   };
 
   window.loginWithGoogle = async () => {
-    clearLoginError();
+    clearLoginStatus();
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (err) {
-      showLoginError(err.message || 'Google sign-in failed.');
+      setLoginStatus(formatAuthError(err, 'Google sign-in failed.'));
     }
   };
 
