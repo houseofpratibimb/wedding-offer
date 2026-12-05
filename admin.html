@@ -148,7 +148,7 @@
     <input type="password" id="adminPass" placeholder="Password">
     <button class="btn-pine" type="button" onclick="loginAdmin()">Sign In</button>
     <button class="btn-google" type="button" onclick="loginWithGoogle()">Sign in with Google</button>
-    <p id="loginError" style="color:#b03a2e; margin-top:12px; display:none;">Invalid login credentials.</p>
+    <p id="loginError" style="color:#b03a2e; margin-top:12px; font-size:.82rem; word-break:break-word; display:none;"></p>
   </div>
 </div>
 
@@ -253,7 +253,7 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getAuth, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getAuth, signInWithEmailAndPassword, GoogleAuthProvider, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import { getFirestore, collection, onSnapshot, query, orderBy, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -275,6 +275,18 @@
   let allInquiries = [];
   let viewDate = new Date();
 
+  function showLoginError(msg) {
+    const errEl = document.getElementById('loginError');
+    errEl.textContent = msg;
+    errEl.style.display = 'block';
+  }
+
+  getRedirectResult(auth).catch(err => {
+    if (err && err.code) {
+      showLoginError(`Google sign-in error (${err.code}): ${err.message}`);
+    }
+  });
+
   onAuthStateChanged(auth, user => {
     if (user) {
       document.getElementById('loginError').style.display = 'none';
@@ -290,24 +302,20 @@
   window.loginAdmin = async () => {
     const email = document.getElementById('adminEmail').value.trim();
     const pass = document.getElementById('adminPass').value;
-    const errEl = document.getElementById('loginError');
+    document.getElementById('loginError').style.display = 'none';
     try {
-      errEl.style.display = 'none';
       await signInWithEmailAndPassword(auth, email, pass);
-    } catch {
-      errEl.textContent = 'Invalid login credentials.';
-      errEl.style.display = 'block';
+    } catch (err) {
+      showLoginError(`Email sign-in error (${err.code || 'auth-error'}): ${err.message}`);
     }
   };
 
   window.loginWithGoogle = async () => {
-    const errEl = document.getElementById('loginError');
+    document.getElementById('loginError').style.display = 'none';
     try {
-      errEl.style.display = 'none';
-      await signInWithPopup(auth, googleProvider);
-    } catch {
-      errEl.textContent = 'Google sign-in could not be completed.';
-      errEl.style.display = 'block';
+      await signInWithRedirect(auth, googleProvider);
+    } catch (err) {
+      showLoginError(`Google sign-in error (${err.code || 'auth-error'}): ${err.message}`);
     }
   };
 
