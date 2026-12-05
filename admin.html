@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin CRM — House of Pratibimb</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@450;600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pine: #0f2b24;
+    --pine-deep: #0a1e19;
+    --cream: #f6f1e7;
+    --rose: #c98a82;
+    --wa-green: #25D366;
+    --win-gold: #b8912f;
+    --danger: #b03a2e;
+    --ink: #1c1c1a;
+    --serif: 'Fraunces', serif;
+    --sans: 'Jost', sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--cream); color: var(--ink); font-family: var(--sans); min-height: 100vh; }
+
+  /* LOGIN */
+  .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--pine-deep); padding: 20px; }
+  .login-card { background: var(--cream); padding: 36px 30px; border-radius: 12px; width: 100%; max-width: 400px; text-align: center; }
+  .login-card h1 { font-family: var(--serif); color: var(--pine); margin-bottom: 6px; font-size: 1.7rem; }
+  .login-card p { color: #6b6559; font-size: .88rem; margin-bottom: 24px; }
+  .login-card input { width: 100%; padding: 12px 14px; margin-bottom: 12px; border: 1px solid #d5cab4; border-radius: 8px; font-family: var(--sans); }
+  .btn-pine { width: 100%; background: var(--pine); color: var(--cream); border: 0; padding: 13px; border-radius: 999px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; font-size: .76rem; cursor: pointer; }
+
+  /* TOPBAR */
+  .topbar { background: var(--pine-deep); color: var(--cream); padding: 16px clamp(16px, 4vw, 40px); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .topbar h2 { font-family: var(--serif); font-size: 1.2rem; }
+  .topbar-actions { display: flex; gap: 10px; align-items: center; }
+  .btn-sm { background: transparent; border: 1px solid var(--rose); color: var(--cream); padding: 6px 14px; border-radius: 999px; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; text-decoration: none; }
+
+  .container { max-width: 1160px; margin: 0 auto; padding: 24px 18px 90px; }
+
+  /* NAVIGATION TABS */
+  .tabs { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+  .tab-btn {
+    border: 1px solid var(--pine); background: #fffdf8; color: var(--pine);
+    padding: 9px 16px; border-radius: 999px; font-size: .74rem; font-weight: 600;
+    letter-spacing: .08em; text-transform: uppercase; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .tab-btn.active { background: var(--pine); color: var(--cream); }
+  .tab-pill { background: var(--rose); color: var(--pine-deep); padding: 1px 7px; border-radius: 999px; font-size: .7rem; font-weight: 700; }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* MONTH-WISE GROUP HEADERS (ALL LEADS) */
+  .month-group { margin-bottom: 28px; }
+  .month-sticky-header {
+    position: sticky; top: 0; z-index: 10;
+    background: var(--pine); color: var(--cream);
+    padding: 10px 16px; border-radius: 8px;
+    font-family: var(--serif); font-size: 1.15rem;
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 12px; box-shadow: 0 4px 12px rgba(0,0,0,.08);
+  }
+  .month-sticky-header span { font-family: var(--sans); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--rose); }
+
+  /* LEAD CARDS */
+  .lead-card {
+    background: #fffdf8; border: 1px solid #ddd3bd; border-radius: 10px;
+    padding: 18px; margin-bottom: 12px; transition: border-color .2s ease;
+  }
+  .lead-card:hover { border-color: var(--pine); }
+  .lead-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; cursor: pointer; }
+  .lead-title { font-family: var(--serif); font-size: 1.2rem; color: var(--pine); font-weight: 600; }
+  .lead-meta { font-size: .88rem; color: #4d483f; margin-top: 6px; line-height: 1.55; }
+  .arrived-stamp { font-size: .75rem; color: #7a7568; margin-top: 6px; display: block; }
+  .status-tag {
+    padding: 4px 11px; border-radius: 999px; font-size: .7rem; font-weight: 600;
+    letter-spacing: .08em; text-transform: uppercase; white-space: nowrap;
+  }
+  .status-New { background: #e6efe9; color: var(--pine); }
+  .status-Approved { background: #fdf3dc; color: #8a6614; border: 1px solid #e5c675; }
+  .status-Booked { background: var(--pine); color: var(--rose); }
+  .status-Trash { background: #fbeae8; color: var(--danger); }
+
+  /* ACTION BUTTONS BELOW EACH LEAD */
+  .lead-actions {
+    display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px;
+    padding-top: 12px; border-top: 1px solid #efe7d8;
+  }
+  .act-btn {
+    border: 0; padding: 8px 16px; border-radius: 999px; font-size: .74rem;
+    font-weight: 600; letter-spacing: .08em; text-transform: uppercase; cursor: pointer;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .btn-approve { background: var(--pine); color: var(--cream); }
+  .btn-reject { background: #fbeae8; color: var(--danger); border: 1px solid #ecc6c2; }
+  .btn-win { background: var(--win-gold); color: #fff; }
+  .btn-lose { background: #fbeae8; color: var(--danger); border: 1px solid #ecc6c2; }
+  .btn-restore { background: #e6efe9; color: var(--pine); }
+  .btn-wa { background: var(--wa-green); color: #fff; margin-left: auto; }
+
+  /* CALENDAR WITH WHATSAPP BADGES */
+  .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .cal-header h3 { font-family: var(--serif); font-size: 1.5rem; color: var(--pine); }
+  .cal-nav button { background: var(--pine); color: var(--cream); border: 0; padding: 8px 14px; border-radius: 6px; cursor: pointer; margin-left: 6px; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+  .cal-day-name { text-align: center; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: #6b6559; padding-bottom: 6px; }
+  .cal-cell { background: #fffdf8; border: 1px solid #e0d6c3; border-radius: 8px; min-height: 74px; padding: 10px; position: relative; cursor: pointer; }
+  .cal-cell.empty { background: transparent; border: 0; cursor: default; }
+  .cal-cell.has-leads { border-color: var(--pine); background: #f2f8f5; }
+  .date-num { font-weight: 600; font-size: 1rem; color: var(--pine); }
+  .wa-badge {
+    position: absolute; top: -7px; right: -7px; min-width: 24px; height: 24px; padding: 0 6px;
+    border-radius: 999px; background: var(--wa-green); color: #fff; font-size: .75rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 8px rgba(0,0,0,.22);
+  }
+
+  /* CATEGORY CARDS (BUDGET & DAYS) */
+  .stat-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+  .stat-card { background: #fffdf8; border: 1px solid #ddd3bd; border-radius: 10px; padding: 24px 20px; position: relative; cursor: pointer; }
+  .stat-card:hover { border-color: var(--pine); }
+  .stat-card h4 { font-family: var(--serif); font-size: 1.25rem; color: var(--pine); margin-bottom: 6px; }
+  .stat-card span.sub { font-size: .82rem; color: #7a7568; }
+
+  .list-section { margin-top: 26px; background: #f9f5ec; border: 1px solid #ddd3bd; border-radius: 10px; padding: 20px; display: none; }
+  .list-section.active { display: block; }
+  .list-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+
+  /* DETAIL MODAL */
+  .detail-modal { position: fixed; inset: 0; background: rgba(6,16,13,.8); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 600; }
+  .detail-modal.active { display: flex; }
+  .detail-card { background: var(--cream); width: 100%; max-width: 460px; border-radius: 12px; padding: 28px; position: relative; }
+  .detail-card h3 { font-family: var(--serif); font-size: 1.6rem; color: var(--pine); margin-bottom: 14px; }
+  .detail-item { margin-bottom: 9px; font-size: .94rem; }
+  .detail-item span { font-weight: 600; color: var(--pine); display: inline-block; width: 115px; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN VIEW -->
+<div class="login-wrap" id="loginView">
+  <div class="login-card">
+    <h1>House of Pratibimb</h1>
+    <p>Lead &amp; Booking Command Center</p>
+    <input type="email" id="adminEmail" placeholder="Team Email">
+    <input type="password" id="adminPass" placeholder="Password">
+    <button class="btn-pine" type="button" onclick="loginAdmin()">Sign In</button>
+    <p id="loginError" style="color:#b03a2e; margin-top:12px; display:none;">Invalid login credentials.</p>
+  </div>
+</div>
+
+<!-- DASHBOARD VIEW -->
+<div id="dashboardView" style="display:none;">
+  <header class="topbar">
+    <h2>House of Pratibimb — CRM</h2>
+    <div class="topbar-actions">
+      <a class="btn-sm" href="index.html" target="_blank">Landing Page</a>
+      <button class="btn-sm" type="button" onclick="logoutAdmin()">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('all', this)">All Leads <span class="tab-pill" id="count-all">0</span></button>
+      <button class="tab-btn" onclick="switchTab('dates', this)">Dates Calendar</button>
+      <button class="tab-btn" onclick="switchTab('budget', this)">Budget Panel</button>
+      <button class="tab-btn" onclick="switchTab('days', this)">Event Days</button>
+      <button class="tab-btn" onclick="switchTab('inprocess', this)">In Process <span class="tab-pill" id="count-inprocess">0</span></button>
+      <button class="tab-btn" onclick="switchTab('booked', this)">Booked <span class="tab-pill" id="count-booked">0</span></button>
+      <button class="tab-btn" onclick="switchTab('trash', this)">Trash (15d) <span class="tab-pill" id="count-trash">0</span></button>
+    </div>
+
+    <!-- 1. ALL LEADS (MONTH-WISE SCROLL) -->
+    <section class="panel active" id="panel-all">
+      <div id="allLeadsMonthContainer"></div>
+    </section>
+
+    <!-- 2. DATES CALENDAR -->
+    <section class="panel" id="panel-dates">
+      <div class="cal-header">
+        <h3 id="calMonthLabel">Month Year</h3>
+        <div class="cal-nav">
+          <button type="button" onclick="changeMonth(-1)">← Prev</button>
+          <button type="button" onclick="changeMonth(1)">Next →</button>
+        </div>
+      </div>
+      <div class="cal-grid">
+        <div class="cal-day-name">Sun</div><div class="cal-day-name">Mon</div><div class="cal-day-name">Tue</div>
+        <div class="cal-day-name">Wed</div><div class="cal-day-name">Thu</div><div class="cal-day-name">Fri</div>
+        <div class="cal-day-name">Sat</div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </section>
+
+    <!-- 3. BUDGET PANEL -->
+    <section class="panel" id="panel-budget">
+      <div class="stat-cards" id="budgetCards"></div>
+    </section>
+
+    <!-- 4. DAYS PANEL -->
+    <section class="panel" id="panel-days">
+      <div class="stat-cards" id="daysCards"></div>
+    </section>
+
+    <!-- 5. IN PROCESS (APPROVED) -->
+    <section class="panel" id="panel-inprocess">
+      <div id="inProcessContainer"></div>
+    </section>
+
+    <!-- 6. BOOKED (WON) -->
+    <section class="panel" id="panel-booked">
+      <div id="bookedContainer"></div>
+    </section>
+
+    <!-- 7. TRASH (REJECTED / LOST - AUTO DELETES AFTER 15 DAYS) -->
+    <section class="panel" id="panel-trash">
+      <p style="font-size:.85rem; color:#6b6559; margin-bottom:16px;">
+        Rejected and lost leads stay here for <strong>15 days</strong> before automatic permanent deletion.
+      </p>
+      <div id="trashContainer"></div>
+    </section>
+
+    <!-- FILTERED SUB-LIST FOR CALENDAR / BUDGET / DAYS -->
+    <section class="list-section" id="clientListSection">
+      <div class="list-header">
+        <h3 id="listTitle" style="font-family:var(--serif); color:var(--pine);">Inquiries</h3>
+        <button type="button" class="btn-sm" style="color:var(--pine);" onclick="closeList()">Close ✕</button>
+      </div>
+      <div id="clientRows"></div>
+    </section>
+  </main>
+</div>
+
+<!-- CLIENT DETAIL POPUP -->
+<div class="detail-modal" id="detailModal">
+  <div class="detail-card">
+    <button type="button" onclick="closeDetail()" style="position:absolute; top:14px; right:18px; border:0; background:none; font-size:1.4rem; cursor:pointer;">&times;</button>
+    <h3 id="dName">Client Name</h3>
+    <div class="detail-item"><span>Status:</span> <b id="dStatus"></b></div>
+    <div class="detail-item"><span>Occasion:</span> <b id="dOccasion"></b></div>
+    <div class="detail-item"><span>Event Date:</span> <b id="dDate"></b></div>
+    <div class="detail-item"><span>Duration:</span> <b id="dDays"></b></div>
+    <div class="detail-item"><span>Location:</span> <b id="dLocation"></b></div>
+    <div class="detail-item"><span>Budget:</span> <b id="dBudget"></b></div>
+    <div class="detail-item"><span>Phone:</span> <b id="dPhone"></b></div>
+    <div class="detail-item"><span>Arrived:</span> <b id="dArrived"></b></div>
+    <div class="lead-actions" id="modalActionRow"></div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getFirestore, collection, onSnapshot, query, orderBy, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDAxd2eKyrYeZNP_4bdo85LhVUSKovQWps",
+    authDomain: "house-of-pratibimb-crm.firebaseapp.com",
+    projectId: "house-of-pratibimb-crm",
+    storageBucket: "house-of-pratibimb-crm.firebasestorage.app",
+    messagingSenderId: "920145682593",
+    appId: "1:920145682593:web:ffc401965c5d4fde5c10e0",
+    measurementId: "G-EHYD1E5KXJ"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  const FIFTEEN_DAYS_MS = 15 * 24 * 60 * 60 * 1000;
+  let allInquiries = [];
+  let viewDate = new Date();
+
+  onAuthStateChanged(auth, user => {
+    if (user) {
+      document.getElementById('loginView').style.display = 'none';
+      document.getElementById('dashboardView').style.display = 'block';
+      listenInquiries();
+    } else {
+      document.getElementById('loginView').style.display = 'flex';
+      document.getElementById('dashboardView').style.display = 'none';
+    }
+  });
+
+  window.loginAdmin = async () => {
+    const email = document.getElementById('adminEmail').value.trim();
+    const pass = document.getElementById('adminPass').value;
+    try {
+      await signInWithEmailAndPassword(auth, email, pass);
+    } catch {
+      document.getElementById('loginError').style.display = 'block';
+    }
+  };
+
+  window.logoutAdmin = () => signOut(auth);
+
+  function listenInquiries() {
+    const q = query(collection(db, "inquiries"), orderBy("createdAt", "desc"));
+    onSnapshot(q, snapshot => {
+      const now = Date.now();
+      const validDocs = [];
+
+      snapshot.docs.forEach(d => {
+        const item = { id: d.id, ...d.data() };
+        if (item.status === 'Trash' && item.trashedAtMs && (now - item.trashedAtMs >= FIFTEEN_DAYS_MS)) {
+          deleteDoc(doc(db, "inquiries", item.id)).catch(console.error);
+        } else {
+          validDocs.push(item);
+        }
+      });
+
+      allInquiries = validDocs;
+      renderAll();
+    });
+  }
+
+  function getActiveLeads() {
+    return allInquiries.filter(item => item.status !== 'Trash');
+  }
+
+  function renderAll() {
+    const active = getActiveLeads();
+    const inProcess = allInquiries.filter(i => i.status === 'Approved');
+    const booked = allInquiries.filter(i => i.status === 'Booked');
+    const trashed = allInquiries.filter(i => i.status === 'Trash');
+
+    document.getElementById('count-all').textContent = active.length;
+    document.getElementById('count-inprocess').textContent = inProcess.length;
+    document.getElementById('count-booked').textContent = booked.length;
+    document.getElementById('count-trash').textContent = trashed.length;
+
+    renderAllLeadsMonthWise(active);
+    renderCalendar(active);
+    renderBudgetPanel(active);
+    renderDaysPanel(active);
+    renderSimpleList('inProcessContainer', inProcess, 'No leads currently in process.');
+    renderSimpleList('bookedContainer', booked, 'No booked weddings yet.');
+    renderSimpleList('trashContainer', trashed, 'Trash is empty.');
+  }
+
+  window.setLeadStatus = async (id, newStatus, event) => {
+    if (event) event.stopPropagation();
+    const payload = { status: newStatus };
+    if (newStatus === 'Trash') {
+      payload.trashedAtMs = Date.now();
+    } else {
+      payload.trashedAtMs = null;
+    }
+    await updateDoc(doc(db, "inquiries", id), payload);
+    closeDetail();
+    closeList();
+  };
+
+  function getWaUrl(c) {
+    const cleanPhone = (c.phone || '').replace(/\D/g, '');
+    const waPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
+    const msg = encodeURIComponent(`Hi ${c.name}, greetings from House of Pratibimb Photo & Films! Thank you for inquiring for your ${c.occasion} on ${c.eventDate}. When is a good time for a quick call?`);
+    return `https://wa.me/${waPhone}?text=${msg}`;
+  }
+
+  function buildActionButtonsHTML(c) {
+    const status = c.status || 'New';
+    let btns = '';
+
+    if (status === 'New') {
+      btns += `<button class="act-btn btn-approve" onclick="setLeadStatus('${c.id}', 'Approved', event)">✓ Approve</button>`;
+      btns += `<button class="act-btn btn-reject" onclick="setLeadStatus('${c.id}', 'Trash', event)">✕ Reject</button>`;
+    } else if (status === 'Approved') {
+      btns += `<button class="act-btn btn-win" onclick="setLeadStatus('${c.id}', 'Booked', event)">★ Win (Booked)</button>`;
+      btns += `<button class="act-btn btn-lose" onclick="setLeadStatus('${c.id}', 'Trash', event)">✕ Lose</button>`;
+    } else if (status === 'Booked') {
+      btns += `<button class="act-btn btn-restore" onclick="setLeadStatus('${c.id}', 'Approved', event)">Move to In Process</button>`;
+    } else if (status === 'Trash') {
+      btns += `<button class="act-btn btn-restore" onclick="setLeadStatus('${c.id}', 'New', event)">↺ Restore Lead</button>`;
+    }
+
+    btns += `<a class="act-btn btn-wa" href="${getWaUrl(c)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">WhatsApp</a>`;
+    return btns;
+  }
+
+  function createLeadCard(c) {
+    const status = c.status || 'New';
+    const statusLabel = status === 'Approved' ? 'In Process' : status;
+    const arrivedText = c.arrivedFormatted || (c.createdAt?.toDate ? c.createdAt.toDate().toLocaleString('en-IN') : 'Just now');
+
+    let trashNote = '';
+    if (status === 'Trash' && c.trashedAtMs) {
+      const daysLeft = Math.max(0, Math.ceil((FIFTEEN_DAYS_MS - (Date.now() - c.trashedAtMs)) / (24 * 60 * 60 * 1000)));
+      trashNote = ` · <span style="color:#b03a2e; font-weight:600;">Auto-deletes in ${daysLeft}d</span>`;
+    }
+
+    const card = document.createElement('div');
+    card.className = 'lead-card';
+    card.innerHTML = `
+      <div class="lead-top">
+        <div>
+          <div class="lead-title">${c.name}</div>
+          <div class="lead-meta">
+            <strong>${c.occasion}</strong> · Event Date: <strong>${c.eventDate}</strong> (${c.days})<br>
+            Location: ${c.location} · Budget: <strong>${c.budget}</strong> · Phone: ${c.phone}
+          </div>
+          <span class="arrived-stamp">Arrived: ${arrivedText}${trashNote}</span>
+        </div>
+        <span class="status-tag status-${status}">${statusLabel}</span>
+      </div>
+      <div class="lead-actions">
+        ${buildActionButtonsHTML(c)}
+      </div>
+    `;
+    card.querySelector('.lead-top').onclick = () => openDetail(c);
+    return card;
+  }
+
+  function renderAllLeadsMonthWise(list) {
+    const container = document.getElementById('allLeadsMonthContainer');
+    container.innerHTML = '';
+
+    if (list.length === 0) {
+      container.innerHTML = `<p style="color:#7a7568;">No active leads yet.</p>`;
+      return;
+    }
+
+    const groups = {};
+    list.forEach(item => {
+      const ts = item.arrivedAtMs || (item.createdAt?.toDate ? item.createdAt.toDate().getTime() : Date.now());
+      const d = new Date(ts);
+      const monthKey = d.toLocaleString('en-IN', { month: 'long', year: 'numeric' });
+      if (!groups[monthKey]) groups[monthKey] = [];
+      groups[monthKey].push(item);
+    });
+
+    Object.entries(groups).forEach(([monthTitle, leads]) => {
+      const section = document.createElement('div');
+      section.className = 'month-group';
+      section.innerHTML = `
+        <div class="month-sticky-header">
+          <div>${monthTitle}</div>
+          <span>${leads.length} ${leads.length === 1 ? 'Lead' : 'Leads'}</span>
+        </div>
+      `;
+      leads.forEach(c => section.appendChild(createLeadCard(c)));
+      container.appendChild(section);
+    });
+  }
+
+  function renderSimpleList(containerId, list, emptyMsg) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = '';
+    if (list.length === 0) {
+      container.innerHTML = `<p style="color:#7a7568;">${emptyMsg}</p>`;
+      return;
+    }
+    list.forEach(c => container.appendChild(createLeadCard(c)));
+  }
+
+  window.switchTab = (tab, btn) => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById(`panel-${tab}`).classList.add('active');
+    closeList();
+  };
+
+  window.changeMonth = (delta) => {
+    viewDate.setMonth(viewDate.getMonth() + delta);
+    renderCalendar(getActiveLeads());
+  };
+
+  function renderCalendar(active) {
+    const year = viewDate.getFullYear();
+    const month = viewDate.getMonth();
+    const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    document.getElementById('calMonthLabel').textContent = `${monthNames[month]} ${year}`;
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const grid = document.getElementById('calGrid');
+    grid.innerHTML = '';
+
+    for (let i = 0; i < firstDay; i++) grid.innerHTML += `<div class="cal-cell empty"></div>`;
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const matches = active.filter(item => item.eventDate === iso);
+      const badge = matches.length > 0 ? `<span class="wa-badge">${matches.length}</span>` : '';
+      const cell = document.createElement('div');
+      cell.className = matches.length > 0 ? 'cal-cell has-leads' : 'cal-cell';
+      cell.innerHTML = `<span class="date-num">${d}</span>${badge}`;
+      if (matches.length > 0) {
+        cell.onclick = () => showFilteredList(`Inquiries for ${d} ${monthNames[month]} ${year}`, matches);
+      }
+      grid.appendChild(cell);
+    }
+  }
+
+  function renderBudgetPanel(active) {
+    const brackets = ["₹60k – ₹1L", "₹1L – ₹1.8L", "₹1.8L – ₹3L", "₹3L+"];
+    const container = document.getElementById('budgetCards');
+    container.innerHTML = '';
+    brackets.forEach(b => {
+      const matches = active.filter(item => item.budget === b);
+      const card = document.createElement('div');
+      card.className = 'stat-card';
+      card.innerHTML = `
+        ${matches.length > 0 ? `<span class="wa-badge">${matches.length}</span>` : ''}
+        <h4>${b}</h4>
+        <span class="sub">${matches.length} ${matches.length === 1 ? 'inquiry' : 'inquiries'}</span>
+      `;
+      card.onclick = () => showFilteredList(`Budget: ${b}`, matches);
+      container.appendChild(card);
+    });
+  }
+
+  function renderDaysPanel(active) {
+    const durations = ["Single Day", "2 Days", "3 Days", "4 Days", "Custom Event"];
+    const container = document.getElementById('daysCards');
+    container.innerHTML = '';
+    durations.forEach(dayLabel => {
+      const matches = active.filter(item => item.days === dayLabel);
+      const card = document.createElement('div');
+      card.className = 'stat-card';
+      card.innerHTML = `
+        ${matches.length > 0 ? `<span class="wa-badge">${matches.length}</span>` : ''}
+        <h4>${dayLabel}</h4>
+        <span class="sub">${matches.length} ${matches.length === 1 ? 'inquiry' : 'inquiries'}</span>
+      `;
+      card.onclick = () => showFilteredList(`Duration: ${dayLabel}`, matches);
+      container.appendChild(card);
+    });
+  }
+
+  function showFilteredList(title, list) {
+    const section = document.getElementById('clientListSection');
+    document.getElementById('listTitle').textContent = `${title} (${list.length})`;
+    const rows = document.getElementById('clientRows');
+    rows.innerHTML = '';
+    if (list.length === 0) {
+      rows.innerHTML = `<p style="color:#7a7568;">No inquiries in this section.</p>`;
+    } else {
+      list.forEach(c => rows.appendChild(createLeadCard(c)));
+    }
+    section.classList.add('active');
+    section.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  window.closeList = () => document.getElementById('clientListSection').classList.remove('active');
+
+  function openDetail(c) {
+    const status = c.status || 'New';
+    document.getElementById('dName').textContent = c.name;
+    document.getElementById('dStatus').textContent = status === 'Approved' ? 'In Process' : status;
+    document.getElementById('dOccasion').textContent = c.occasion;
+    document.getElementById('dDate').textContent = c.eventDate;
+    document.getElementById('dDays').textContent = c.days;
+    document.getElementById('dLocation').textContent = c.location;
+    document.getElementById('dBudget').textContent = c.budget;
+    document.getElementById('dPhone').textContent = c.phone;
+    document.getElementById('dArrived').textContent = c.arrivedFormatted || 'Just now';
+    document.getElementById('modalActionRow').innerHTML = buildActionButtonsHTML(c);
+    document.getElementById('detailModal').classList.add('active');
+  }
+
+  window.closeDetail = () => document.getElementById('detailModal').classList.remove('active');
+</script>
+</body>
+</html>
